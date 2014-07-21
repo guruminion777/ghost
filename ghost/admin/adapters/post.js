@@ -1,6 +1,6 @@
-import ApplicationAdapter from 'ghost/adapters/application';
+import EmbeddedRelationAdapter from 'ghost/adapters/embedded-relation-adapter';
 
-var PostAdapter = ApplicationAdapter.extend({
+var PostAdapter = EmbeddedRelationAdapter.extend({
     createRecord: function (store, type, record) {
         var data = {},
             serializer = store.serializerFor(type.typeKey),
