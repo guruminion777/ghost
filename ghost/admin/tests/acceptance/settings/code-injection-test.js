@@ -11,6 +11,7 @@ import startApp from '../../helpers/start-app';
 import destroyApp from '../../helpers/destroy-app';
 import {invalidateSession, authenticateSession} from 'ghost-admin/tests/helpers/ember-simple-auth';
 import testSelector from 'ember-test-selectors';
+import ctrlOrCmd from 'ghost-admin/utils/ctrl-or-cmd';
 
 describe('Acceptance: Settings - Code-Injection', function() {
     let application;
@@ -58,7 +59,7 @@ describe('Acceptance: Settings - Code-Injection', function() {
             return authenticateSession(application);
         });
 
-        it('it renders, loads editors correctly', async function () {
+        it('it renders, loads and saves editors correctly', async function () {
             await visit('/settings/code-injection');
 
             // has correct url
@@ -78,6 +79,28 @@ describe('Acceptance: Settings - Code-Injection', function() {
 
             expect(find('#ghost-foot .CodeMirror').length, 'ghost head codemirror element').to.equal(1);
             expect($('#ghost-foot .CodeMirror').hasClass('cm-s-xq-light'), 'ghost head editor theme').to.be.true;
+
+            await click(testSelector('save-button'));
+
+            let [lastRequest] = server.pretender.handledRequests.slice(-1);
+            let params = JSON.parse(lastRequest.requestBody);
+
+            expect(params.settings.findBy('key', 'ghost_head').value).to.equal('');
+            expect(find(testSelector('save-button')).text().trim(), 'save button text').to.equal('Saved');
+
+            // CMD-S shortcut works
+            await triggerEvent('.gh-app', 'keydown', {
+                keyCode: 83, // s
+                metaKey: ctrlOrCmd === 'command',
+                ctrlKey: ctrlOrCmd === 'ctrl'
+            });
+            // we've already saved in this test so there's no on-screen indication
+            // that we've had another save, check the request was fired instead
+            let [newRequest] = server.pretender.handledRequests.slice(-1);
+            params = JSON.parse(newRequest.requestBody);
+
+            expect(params.settings.findBy('key', 'ghost_head').value).to.equal('');
+            expect(find(testSelector('save-button')).text().trim(), 'save button text').to.equal('Saved');
         });
     });
 });
