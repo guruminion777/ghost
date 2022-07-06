@@ -1,7 +1,7 @@
 import React from 'react';
 import AppContext from '../../AppContext';
 
-class Form extends React.Component {
+class AuthorContextMenu extends React.Component {
     static contextType = AppContext;
 
     constructor(props) {
@@ -29,4 +29,4 @@ class Form extends React.Component {
     }
 }
   
-export default Form;
+export default AuthorContextMenu;
